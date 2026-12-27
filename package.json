@@ -1,0 +1,16 @@
+{
+  "name": "ascentlabs-shrinkr",
+  "version": "1.0.0",
+  "description": "Full-stack URL shortener with custom aliases and click analytics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "sqlite3": "^5.1.7"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
