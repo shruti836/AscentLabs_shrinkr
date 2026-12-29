@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shrinkr — Fast URL Shortener</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Full-Width Violet & Magenta Hero Banner -->
+  <header class="hero-banner">
+    <div class="floating-shapes" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="top-bar">
+      <span class="brand-title">Shrinkr</span>
+    </div>
+
+    <div class="hero-center">
+      <h1>Fast &amp; Simple URL Shortener</h1>
+
+      <!-- Interactive Split-Pill + Animated Scissors Graphic -->
+      <div class="scissor-logo" id="scissor-logo" aria-hidden="true">
+        <div class="split-pill">
+          <div class="pill-left">URL</div>
+          <div class="pill-right">Shortener</div>
+        </div>
+
+        <svg class="scissors-art" viewBox="0 0 180 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line class="cut-line" x1="112" y1="6" x2="96" y2="54" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+          <g class="blade-right">
+            <path d="M111 10 L76 105" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="67" cy="119" r="19" stroke="#ffffff" stroke-width="6.5"/>
+          </g>
+          <g class="blade-left">
+            <path d="M62 42 L102 105" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="113" cy="119" r="19" stroke="#ffffff" stroke-width="6.5"/>
+          </g>
+          <circle cx="89" cy="73" r="3.5" fill="#ec4899"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Functional Shortener & Links Workspace -->
+  <main class="workspace">
+    <section class="card form-card">
+      <form id="shorten-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="url-input">Paste Long URL</label>
+            <input
+              type="url"
+              id="url-input"
+              placeholder="https://example.com/very/long/url/to/shorten"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="custom-code">Custom Alias <span class="muted">(optional)</span></label>
+            <div class="alias-box">
+              <span class="domain-prefix" id="domain-prefix">/</span>
+              <input
+                type="text"
+                id="custom-code"
+                placeholder="my-link"
+                maxlength="20"
+              />
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-snip">Snip It</button>
+        </div>
+
+        <!-- Optional Security & Expiration Controls -->
+        <div class="options-row">
+          <div class="field">
+            <label for="expires-in">Self-Destruct Timer <span class="muted">(optional)</span></label>
+            <select id="expires-in">
+              <option value="never" selected>Never expires</option>
+              <option value="1h">1 Hour</option>
+              <option value="24h">24 Hours</option>
+              <option value="7d">7 Days</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="pin-input">Protect with PIN / Password <span class="muted">(optional)</span></label>
+            <input
+              type="password"
+              id="pin-input"
+              placeholder="4–32 chars (leave blank for public)"
+              maxlength="32"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+      </form>
+
+      <div id="feedback" class="feedback hidden" role="alert"></div>
+
+      <div id="latest-result" class="latest-result hidden">
+        <div>
+          <span class="ready-tag">Snipped &amp; ready to share</span>
+          <a id="latest-short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="result-actions">
+          <button type="button" id="qr-latest-btn" class="btn-qr-outline">QR Code</button>
+          <button type="button" id="copy-latest-btn" class="btn-copy-main">Copy Link</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card list-card">
+      <div class="list-top">
+        <h2>Created Links</h2>
+        <div class="counters">
+          <span><strong id="total-links">0</strong> links</span>
+          <span class="dot">•</span>
+          <span><strong id="total-clicks">0</strong> clicks</span>
+        </div>
+      </div>
+
+      <!-- Live Search & Filter Bar -->
+      <div class="search-bar-wrap" id="search-wrap">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search by alias, destination URL, or referrer..."
+          aria-label="Filter created links"
+        />
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        No links yet. Paste any long URL above to snip it into a short link.
+      </div>
+
+      <div class="table-wrap" id="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Short Link</th>
+              <th>Original URL &amp; Status</th>
+              <th>Clicks &amp; Activity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="links-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- QR Code Modal with PNG Download -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-card">
+      <button type="button" id="close-qr-btn" class="modal-close" aria-label="Close QR modal">&times;</button>
+      <span class="modal-badge">Scan or Save</span>
+      <h3 id="qr-title">Instant QR Code</h3>
+      <div class="qr-frame">
+        <img id="qr-image" src="" alt="Short link QR code" width="200" height="200" crossorigin="anonymous" />
+      </div>
+      <p id="qr-url-label" class="qr-url-text"></p>
+      <div class="modal-btn-group">
+        <button type="button" id="download-qr-btn" class="btn-snip">Download PNG</button>
+        <button type="button" id="copy-qr-link-btn" class="btn-copy-main">Copy URL</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="/app.js"></script>
+</body>
+</html>
